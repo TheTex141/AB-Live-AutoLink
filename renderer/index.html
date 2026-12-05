@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:">
+<title>AB LIVE AutoLink</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="autolink.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <div class="wordmark">
+      <div class="wm-top"><span>AB</span><span class="wm-live">LIVE</span></div>
+      <div class="wm-tag">Live Broadcast Production</div>
+    </div>
+    <div class="appname"><b>AutoLink</b><span>vMix · Data Link · <span id="appVer"></span></span></div>
+  </div>
+  <div class="file">
+    <div class="gsheet vmixbox">
+      <div class="lbl"><span class="dot" id="vmDot"></span> vMix <span id="vmVer"></span></div>
+      <div class="row"><input id="vmAddr" placeholder="127.0.0.1" spellcheck="false"><button class="btn sm primary" id="vmConn">Connect</button></div>
+    </div>
+    <div class="gsheet">
+      <div class="lbl">Google Sheet or JSON link</div>
+      <div class="row"><input id="srcUrl" placeholder="Paste https://docs.google.com/spreadsheets/d/… or a JSON feed URL" spellcheck="false"><button class="btn sm primary" id="srcLoad">Load</button></div>
+    </div>
+    <button class="btn sm" id="srcFile" title="Open an Excel, CSV or JSON file — it reloads by itself when the file is saved">Open file…</button>
+    <button class="btn sm" id="srcRefresh" disabled title="Pull the latest data now (Ctrl/Cmd+R)">↻</button>
+    <label class="chk auto" title="How often to re-download a Google Sheet or JSON link. Files reload as soon as they're saved.">Poll&nbsp;<select id="pollSec"><option value="0">Off</option><option value="2">2s</option><option value="5">5s</option><option value="10" selected>10s</option><option value="30">30s</option><option value="60">60s</option></select></label>
+    <div class="fileinfo">
+      <div class="lbl">Source · <span id="srcAt">—</span></div>
+      <div class="val" id="srcName">Nothing loaded</div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <aside class="side">
+    <section class="card">
+      <h3>Titles</h3>
+      <div id="titleList"><p class="hint">Connect to vMix, or open a vMix project to set up links offline (works on Mac too). Every GT / title input shows up here.</p></div>
+      <div class="row" style="margin-top:10px"><button class="btn sm" id="projOpen" style="flex:1" title="Read the titles and fields from a .vmix or .vmixZip without vMix running">Open vMix project…</button></div>
+      <button class="btn take wide" id="sendAll" disabled>SEND ALL</button>
+    </section>
+
+    <section class="card">
+      <h3>Data</h3>
+      <div id="tableList"><p class="hint">Load a Google Sheet (shared as <b>Anyone with the link → Viewer</b>), an Excel / CSV file, or JSON — a file or a live URL.</p></div>
+    </section>
+
+    <section class="card">
+      <h3>Mappings</h3>
+      <p class="hint" style="margin-top:0">Links are saved per title name and come back next time. Share them between machines:</p>
+      <div class="row"><button class="btn sm" id="mapExport" style="flex:1">Export…</button><button class="btn sm" id="mapImport" style="flex:1">Import…</button></div>
+    </section>
+
+    <section class="card">
+      <h3>Updates</h3>
+      <div class="updrow"><span class="lbl">Installed</span><span class="mono" id="updCur">—</span></div>
+      <div class="updrow"><span class="lbl">Latest</span><span class="mono" id="updLatest">—</span></div>
+      <p class="hint" id="updStatus">Not checked yet.</p>
+      <div class="row"><button class="btn sm" id="updCheck" style="flex:1">Check for updates</button><button class="btn sm primary" id="updGo" hidden style="flex:1">Update</button></div>
+      <label class="chk"><input type="checkbox" id="updAuto" checked> Check automatically on launch</label>
+    </section>
+  </aside>
+
+  <section class="content">
+    <nav class="tabs" id="tabs">
+      <button data-view="fields" class="on">Fields</button>
+      <button data-view="data">Data <span class="n" id="dataN">0</span></button>
+    </nav>
+    <div class="tablewrap" id="view">
+      <div class="empty">
+        <div class="eyebrow">vMix · GT titles · Data sources</div>
+        <h2>Link once. Update everywhere.</h2>
+        <p>AutoLink reads your title fields — <span class="mono">PLAYER 1</span>, <span class="mono">TIME 1</span>, <span class="mono">Pos 1</span> — and matches them to your sheet's columns and rows by itself.</p>
+        <p>Connect to vMix (Settings → <b>Web Controller</b> on), load your data, pick a title.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="logbar">
+  <div class="loghead"><span>Log</span><button class="btn xs" id="logClear">Clear</button></div>
+  <div class="log" id="log"></div>
+</footer>
+
+<div class="toast" id="updToast" hidden>
+  <div class="eyebrow">Update available</div>
+  <div class="tt">AutoLink <span id="tVer"></span></div>
+  <p class="hint" id="tNotes"></p>
+  <div class="bar" id="tBarWrap" hidden><i id="tBar"></i></div>
+  <p class="hint mono" id="tProg" hidden></p>
+  <div class="tbtns"><button class="btn sm primary" id="tGo">Update &amp; restart</button><button class="btn sm" id="tNotesBtn">Release notes</button><button class="btn sm" id="tLater">Later</button></div>
+</div>
+
+<div class="modal" id="modal" hidden>
+  <div class="mbox">
+    <h3 id="mTitle">Confirm</h3>
+    <div id="mBody"></div>
+    <div class="mbtns"><button class="btn" id="mNo">Cancel</button><button class="btn take" id="mYes">OK</button></div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>

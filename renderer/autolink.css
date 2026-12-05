@@ -1,0 +1,69 @@
+/* AutoLink additions on top of the shared AB LIVE design pack (styles.css). */
+.vmixbox input { width: 150px; }
+.vmixbox .lbl { display: flex; align-items: center; gap: 7px; }
+#vmVer { color: var(--muted); letter-spacing: .08em; }
+#srcUrl { width: 300px; }
+@media (max-width: 1500px) { #srcUrl { width: 200px; } }
+@media (max-width: 1300px) { #srcUrl { width: 150px; } .vmixbox input { width: 120px; } }
+
+/* title cards */
+.tcard { border: 1px solid var(--line2); border-radius: 8px; padding: 10px 12px; margin-bottom: 8px; background: var(--bg2); cursor: pointer; transition: border-color .15s; }
+.tcard:hover { border-color: #3a3f4a; }
+.tcard.sel { border-color: var(--accent); box-shadow: inset 3px 0 0 var(--accent); }
+.tcard .th { display: flex; align-items: center; gap: 8px; }
+.tcard .tn { flex: 1; min-width: 0; font: 700 16px/1.15 var(--display); letter-spacing: .04em; text-transform: uppercase; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tcard .ts { display: flex; align-items: center; gap: 6px; margin-top: 6px; flex-wrap: wrap; }
+.tcard .num { font: 600 11px var(--mono); color: var(--dim); }
+.pill.live { color: #fff; background: var(--accent); border-color: var(--accent); }
+.pill.live::before { animation: pulse 1.2s ease-in-out infinite; }
+.pill.off { color: var(--dim); border-style: dashed; }
+
+/* tables in the data card */
+.tbl { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 7px 0; border-bottom: 1px solid var(--line); cursor: pointer; }
+.tbl:last-child { border-bottom: none; }
+.tbl b { font: 700 15px var(--display); letter-spacing: .04em; text-transform: uppercase; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tbl span { font: 500 10px var(--mono); color: var(--dim); letter-spacing: .1em; white-space: nowrap; }
+.tbl.used b { color: var(--accent2); }
+
+/* title header controls */
+.ctrls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-left: auto; }
+.ctrl { display: flex; flex-direction: column; gap: 4px; }
+.ctrl select { min-width: 160px; padding: 6px 8px; font-size: 12px; }
+.stepper { display: flex; align-items: stretch; }
+.stepper input { width: 56px; text-align: center; border-radius: 0; padding: 6px 4px; font-size: 13px; }
+.stepper .btn { border-radius: 0; padding: 4px 10px; }
+.stepper .btn:first-child { border-radius: var(--r) 0 0 var(--r); }
+.stepper .btn:last-child { border-radius: 0 var(--r) var(--r) 0; }
+.livebtn.on { background: var(--accent); border-color: var(--accent); color: #fff; box-shadow: 0 0 22px rgba(227,20,31,.35); }
+.summary { display: flex; gap: 8px; margin: 0 0 12px; flex-wrap: wrap; }
+
+/* field mapping table */
+table.map { table-layout: fixed; }
+table.map th:nth-child(1) { width: 18%; }
+table.map th:nth-child(2) { width: 36%; }
+table.map th:nth-child(5) { width: 104px; }
+table.map td { overflow: hidden; }
+.fname { font: 600 13px var(--mono); color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fname small { color: var(--dim); font-weight: 400; }
+.src { display: flex; gap: 6px; align-items: center; }
+.src select, .src input { padding: 4px 6px; font-size: 12px; min-width: 0; }
+.src select.mode { width: 84px; flex: none; }
+.src select.col { flex: 1; }
+.src input.rown { width: 58px; flex: none; text-align: center; }
+.src input.fixed { flex: 1; }
+.src .of { font: 11px var(--mono); color: var(--dim); }
+.src.manual select, .src.manual input { border-color: rgba(242,169,59,.5); }
+.val2 { font: 13px var(--mono); color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.val2.emptyv { color: var(--dim); font-style: italic; }
+.val2.cur { color: var(--dim); }
+tr.st-change td:first-child { box-shadow: inset 3px 0 0 var(--accent); }
+tr.st-skip td { opacity: .55; }
+
+/* data preview */
+table.data td, table.data th { white-space: nowrap; max-width: 260px; overflow: hidden; text-overflow: ellipsis; }
+table.data td.rn { font: 600 12px var(--mono); color: var(--dim); width: 48px; }
+table.data td { font: 13px var(--mono); }
+table.data th.hit { color: var(--accent2); }
+.dtabs { display: flex; gap: 6px; margin: 16px 0 12px; flex-wrap: wrap; }
+.dtabs button { padding: 5px 10px; border-radius: var(--r); border: 1px solid var(--line2); background: var(--panel); color: var(--muted); font: 600 12px var(--mono); cursor: pointer; }
+.dtabs button.on { border-color: var(--accent); color: #fff; }

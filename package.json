@@ -1,0 +1,54 @@
+{
+  "name": "ablive-autolink",
+  "productName": "AB LIVE AutoLink",
+  "version": "1.0.0",
+  "description": "Automatically links vMix GT title fields to a Google Sheet, Excel/CSV file or JSON feed",
+  "author": "AB LIVE",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "test": "node test/run.js",
+    "dist:mac": "electron-builder --mac --universal --publish never",
+    "dist:win": "electron-builder --win --x64 --publish never",
+    "dist": "electron-builder --mac --win --publish never"
+  },
+  "devDependencies": {
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "tech.ablive.autolink",
+    "productName": "AB LIVE AutoLink",
+    "files": [
+      "main.js",
+      "preload.js",
+      "src/**",
+      "renderer/**",
+      "build/icon.png",
+      "package.json"
+    ],
+    "directories": { "output": "dist" },
+    "mac": {
+      "category": "public.app-category.video",
+      "target": [{ "target": "dmg", "arch": ["universal"] }],
+      "icon": "build/icon.png",
+      "artifactName": "${productName}-${version}-mac-universal.${ext}",
+      "hardenedRuntime": true,
+      "gatekeeperAssess": false,
+      "entitlements": "build/entitlements.mac.plist",
+      "entitlementsInherit": "build/entitlements.mac.plist",
+      "extendInfo": {
+        "NSLocalNetworkUsageDescription": "AutoLink connects to vMix on your local network to update title fields."
+      }
+    },
+    "win": {
+      "target": ["nsis", "portable"],
+      "icon": "build/icon.png",
+      "artifactName": "${productName}-${version}-win-${arch}.${ext}"
+    },
+    "nsis": { "oneClick": false, "allowToChangeInstallationDirectory": true },
+    "portable": { "artifactName": "${productName}-${version}-win-portable.${ext}" },
+    "npmRebuild": false,
+    "afterPack": "build/afterPack.js"
+  }
+}
