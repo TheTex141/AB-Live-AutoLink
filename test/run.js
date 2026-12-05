@@ -92,6 +92,50 @@ async function t(name, fn) {
     assert.strictEqual(v['PLAYER 2.Text'], 'Bob');
     assert.strictEqual(v['Pos 1.Text'], '1');
   });
+  const fx = (f) => require('fs').readFileSync(path.join(__dirname, 'fixtures', f), 'utf8');
+  await t('Screwball output.json mid-show: leaderboard columns, not current-player ones', () => {
+    const tb = parseJsonText(fx('scramble-output.json'), 'data');
+    const r = autoMatch(fields, tb);
+    assert.strictEqual(r.group, 'lb');
+    assert.strictEqual(r.map['PLAYER 1.Text'].col, 'LB_Name');
+    assert.strictEqual(r.map['TIME 4.Text'].col, 'LB_BestTime');
+    assert.strictEqual(r.map['Pos 10.Text'].col, 'LB_Position');
+    assert.strictEqual(r.map['screwball scram.Text'].src, 'none');
+    const v = resolveAll(r.map, tb, 0);
+    assert.strictEqual(v['PLAYER 1.Text'], 'Player 1');
+    assert.strictEqual(v['TIME 1.Text'], '0:11.20');
+    assert.strictEqual(v['Pos 2.Text'], '2nd');
+    assert.strictEqual(v['Pos 3.Text'], '-');            // DNF
+    assert.strictEqual(v['PLAYER 5.Text'], '');
+    assert.deepStrictEqual(r.groups.sort(), ['c', 'lb']);
+  });
+  await t('Screwball output.json before anything is played', () => {
+    const tb = parseJsonText(fx('scramble-output-empty.json'), 'data');
+    const r = autoMatch(fields, tb);
+    assert.strictEqual(r.hits, 30);
+    assert.strictEqual(r.map['PLAYER 2.Text'].col, 'LB_Name');
+  });
+  await t('Screwball: choosing the C_ group links the current player instead', () => {
+    const tb = parseJsonText(fx('scramble-output.json'), 'data');
+    const r = autoMatch(fields, tb, 'data', 'c');
+    assert.strictEqual(r.map['PLAYER 1.Text'].col, 'C_NAME');
+    assert.strictEqual(r.map['TIME 2.Text'].col, 'C_TIME');
+    assert.strictEqual(r.map['Pos 1.Text'].col, 'C_POS');
+  });
+  await t('Screwball data.json picks the leaderboard array', () => {
+    const tb = parseJsonText(fx('scramble-data.json'), 'data');
+    const r = autoMatch(fields, tb);
+    assert.strictEqual(r.table, 'leaderboard');
+    assert.strictEqual(r.hits, 30);
+    const v = resolveAll(r.map, tb, 0);
+    assert.strictEqual(v['PLAYER 2.Text'], 'Player 3');
+    assert.strictEqual(v['Pos 1.Text'], '1st');
+  });
+  await t('prefixed / camelCase headers', () => {
+    assert.strictEqual(columnFor('PLAYER', ['LB_Position', 'LB_BestTime', 'LB_Name']), 'LB_Name');
+    assert.strictEqual(columnFor('Score', ['homeTeam', 'homeScore']), 'homeScore');
+    assert.strictEqual(columnFor('Name', ['player_name', 'team_name'], 'team'), 'team_name');
+  });
   await t('JSON top-level array of primitives', () => {
     assert.deepStrictEqual(jsonToTables(['a', 'b'])[0].headers, ['value']);
   });

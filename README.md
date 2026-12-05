@@ -13,6 +13,8 @@ AutoLink reads every title input in vMix, works out which column and row each fi
 | `PLAYER 1` in a two-column *Field / Value* sheet | the row whose first column says `PLAYER 1` |
 
 - Column names are matched loosely. Case, spaces and punctuation don't matter, and common synonyms count: *Pos = Position = Place = Rank*, *Player = Name = Runner*, *Time = Best Time*, and so on.
+- Prefixed and camelCase column names work too: `LB_Name`, `LB_BestTime` and `homeScore` are read as *Name*, *Best Time* and *Score*.
+- When a feed has several sets of the same columns, AutoLink keeps a title's fields in one set. The Screwball Scramble `output.json` has `LB_` (leaderboard) and `C_` (current player), and the leaderboard set is picked automatically. Change it with **Columns** in the title's header.
 - AutoLink picks the tab or table that matches the most fields. You can switch it per title.
 - Fields numbered from `0` are detected.
 - **Row offset** pages a board. With an offset of 10, field `PLAYER 1` shows row 11.
@@ -52,7 +54,7 @@ Every push to `main` builds the Mac (universal `.dmg`) and Windows (installer + 
 ```bash
 npm install
 npm start       # run the app
-npm test        # matcher, number formats, project reader, vMix API (mock server)
+npm test        # matcher, number formats, project reader, vMix API, and an end-to-end run against a mock vMix
 ```
 
 `src/matcher.js` is the auto-matching, `src/vmix.js` the Web API client, `src/project.js` the `.vmix` / `.vmixZip` reader, and `src/sources.js` + `src/xlsx.js` + `src/numfmt.js` the data sources.

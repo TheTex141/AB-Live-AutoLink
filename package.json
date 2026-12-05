@@ -1,13 +1,13 @@
 {
   "name": "ablive-autolink",
   "productName": "AB LIVE AutoLink",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Automatically links vMix GT title fields to a Google Sheet, Excel/CSV file or JSON feed",
   "author": "AB LIVE",
   "main": "main.js",
   "scripts": {
     "start": "electron .",
-    "test": "node test/run.js",
+    "test": "node test/run.js && node test/e2e.js",
     "dist:mac": "electron-builder --mac --universal --publish never",
     "dist:win": "electron-builder --win --x64 --publish never",
     "dist": "electron-builder --mac --win --publish never"

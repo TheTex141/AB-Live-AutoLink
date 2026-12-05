@@ -85,6 +85,10 @@ function render() {
         <div class="role"><span class="dot ${d.live ? 'on' : ''}"></span>${d.live ? `Input ${d.number} · in vMix` : 'From project file · offline'}</div></div>
       <div class="ctrls">
         <label class="ctrl"><span class="lbl">Table</span><select id="cTable" ${tables.length ? '' : 'disabled'}>${tableOpts || '<option>—</option>'}</select></label>
+        ${d.groups.length ? `<label class="ctrl"><span class="lbl" title="Which set of columns the numbered fields use, e.g. LB_ (leaderboard) or C_ (current player)">Columns</span><select id="cGroup">
+          <option value="auto" ${(cfg.groupChoice || 'auto') === 'auto' ? 'selected' : ''}>Auto${cfg.group ? ` (${esc(cfg.group.toUpperCase())}_)` : ''}</option>
+          ${d.groups.map(g => `<option value="${esc(g)}" ${cfg.groupChoice === g ? 'selected' : ''}>${esc(g.toUpperCase())}_…</option>`).join('')}
+          <option value="*" ${cfg.groupChoice === '*' ? 'selected' : ''}>Any column</option></select></label>` : ''}
         <label class="ctrl"><span class="lbl" title="Shift every row-based link down. 0 = row 1 goes to field 1; 10 = rows 11–20.">Row offset</span>
           <div class="stepper"><button class="btn sm" id="offDn">−</button><input id="cOffset" value="${+cfg.offset || 0}"><button class="btn sm" id="offUp">+</button></div></label>
         <div class="ctrl"><span class="lbl">&nbsp;</span><button class="btn sm" id="cAuto" ${S.source ? '' : 'disabled'} title="Match every field again from scratch">Auto-match</button></div>
@@ -96,6 +100,7 @@ function render() {
       <span class="pill link">${linked}/${d.rows.length} fields linked</span>
       ${d.live ? `<span class="pill ${changes ? 'chg' : 'same'}">${changes ? `${changes} differ from vMix` : 'vMix matches the data'}</span>` : ''}
       ${!S.source ? '<span class="pill unres">No data loaded</span>' : ''}
+      ${S.source && !linked && tableOf(cfg.table) ? `<span class="pill unres" title="${esc(tableOf(cfg.table).headers.join(', '))}">Nothing matched — columns here: ${esc(tableOf(cfg.table).headers.slice(0, 6).join(', '))}${tableOf(cfg.table).headers.length > 6 ? '…' : ''}</span>` : ''}
     </div>
     <table class="map">
       <thead><tr><th>Field</th><th>Linked to</th><th>Value from data</th><th>${d.live ? 'Now in vMix' : 'In project'}</th><th></th></tr></thead>
@@ -284,7 +289,7 @@ $('view').addEventListener('click', async e => {
   if (id === 'cAuto') {
     if (S.detail.rows.some(r => r.map.auto === false) &&
       !(await confirmBox('Auto-match again?', '<p>This replaces the links you set by hand on this title.</p>', 'Auto-match'))) return;
-    try { const r = await window.al.autoMatch({ name: S.sel, table: $('cTable').value }); log(`Matched ${r.hits} of ${r.total} fields`, r.hits ? 'ok' : 'warn'); }
+    try { await window.al.autoMatch({ name: S.sel, table: $('cTable').value, group: $('cGroup') ? $('cGroup').value : 'auto' }); }
     catch (err) { log(clean(err), 'err'); }
     return refreshAll(true);
   }
@@ -298,8 +303,10 @@ $('view').addEventListener('click', async e => {
 });
 $('view').addEventListener('change', async e => {
   const el = e.target;
-  if (el.id === 'cTable') {
-    try { const r = await window.al.autoMatch({ name: S.sel, table: el.value }); log(`Matched ${r.hits} of ${r.total} fields to "${r.table}"`, r.hits ? 'ok' : 'warn'); }
+  if (el.id === 'cTable' || el.id === 'cGroup') {
+    if (S.detail.rows.some(r => r.map.auto === false) &&
+      !(await confirmBox('Re-link this title?', '<p>This replaces the links you set by hand on this title.</p>', 'Re-link'))) return refreshAll(true);
+    try { await window.al.autoMatch({ name: S.sel, table: $('cTable').value, group: el.id === 'cGroup' ? el.value : 'auto' }); }
     catch (err) { log(clean(err), 'err'); }
     return refreshAll(true);
   }

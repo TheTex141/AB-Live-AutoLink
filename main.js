@@ -60,16 +60,19 @@ function mappingFor(t) {
   let cfg = maps[t.name];
   const names = t.fields.map(f => f.name);
   if (!cfg) {
-    cfg = { table: null, offset: 0, live: false, map: {} };
-    if (source) { const r = matcher.autoMatch(names, source.tables); cfg.table = r.table; cfg.map = r.map; }
+    cfg = { table: null, group: null, groupChoice: 'auto', offset: 0, live: false, map: {} };
+    if (source) { const r = matcher.autoMatch(names, source.tables); cfg.table = r.table; cfg.group = r.group; cfg.map = r.map; }
     else cfg.map = Object.fromEntries(names.map(n => [n, { src: 'none', auto: true }]));
     return setMap(t.name, cfg);
   }
-  // first time data is available for a title that was opened before any source was loaded
-  if (source && !cfg.table && Object.values(cfg.map).every(m => m.src === 'none' && m.auto !== false)) {
+  // Re-match by itself when nothing useful is linked yet (opened before any data was loaded, or an earlier
+  // match found nothing), or when the data no longer has the table it was linked to — unless links were set by hand.
+  const manual = Object.values(cfg.map).some(m => m.auto === false);
+  const empty = Object.values(cfg.map).every(m => m.src === 'none');
+  const lost = cfg.table && !source?.tables.some(x => x.name === cfg.table);
+  if (source && !manual && (empty || lost)) {
     const r = matcher.autoMatch(names, source.tables);
-    cfg.table = r.table; cfg.map = r.map;
-    return setMap(t.name, cfg);
+    if (r.hits || lost) { Object.assign(cfg, { table: r.table, group: r.group, groupChoice: 'auto', map: r.map }); return setMap(t.name, cfg); }
   }
   let changed = false;
   for (const n of names) {
@@ -108,14 +111,19 @@ async function pushTitle(name, { force = false, quiet = false } = {}) {
   return n;
 }
 
+let pushAgain = false;
 async function pushLive() {
-  if (pushing || !vmixOk || !source) return;
+  if (!vmixOk || !source) return;
+  if (pushing) { pushAgain = true; return; }          // data changed mid-send: go round again when this one finishes
   pushing = true;
   try {
-    const maps = getMaps();
-    for (const t of titleList().filter(x => x.live && maps[x.name] && maps[x.name].live)) {
-      try { await pushTitle(t.name, { quiet: true }); } catch (e) { log('err', `${t.name}: ${e.message}`); }
-    }
+    do {
+      pushAgain = false;
+      const maps = getMaps();
+      for (const t of titleList().filter(x => x.live && maps[x.name] && maps[x.name].live)) {
+        try { await pushTitle(t.name, { quiet: true }); } catch (e) { log('err', `${t.name}: ${e.message}`); }
+      }
+    } while (pushAgain);
   } finally { pushing = false; }
 }
 
@@ -257,10 +265,9 @@ ipcMain.handle('project:open', async (e, p) => {
 
 // ================= titles UI =================
 ipcMain.handle('titles:list', () => {
-  const maps = getMaps();
   return titleList().map(t => {
-    const cfg = maps[t.name];
-    const pv = cfg ? preview(t, cfg) : null;
+    const cfg = mappingFor(t);
+    const pv = preview(t, cfg);
     return { name: t.name, number: t.number, type: t.type, live: t.live, fields: t.fields.length,
       matched: pv ? pv.filter(x => x.map.src !== 'none').length : 0,
       changes: pv ? pv.filter(x => x.status === 'change').length : 0,
@@ -271,16 +278,21 @@ ipcMain.handle('title:get', (e, name) => {
   const t = titleList().find(x => x.name === name);
   if (!t) return null;
   const cfg = mappingFor(t);
-  return { name: t.name, key: t.key, live: t.live, number: t.number, cfg, rows: preview(t, cfg) };
+  const tb = source && source.tables.find(x => x.name === cfg.table);
+  return { name: t.name, key: t.key, live: t.live, number: t.number, cfg, groups: tb ? matcher.groupsOf(tb) : [], rows: preview(t, cfg) };
 });
-ipcMain.handle('title:automatch', (e, { name, table }) => {
+// group: 'auto' (pick the best column group), '*' (any column), or a prefix like 'lb'
+ipcMain.handle('title:automatch', (e, { name, table, group = 'auto' }) => {
   const t = titleList().find(x => x.name === name);
   if (!t || !source) throw new Error(source ? 'Title not found' : 'Load a data source first');
-  const r = matcher.autoMatch(t.fields.map(f => f.name), source.tables, table || null);
+  const g = group === 'auto' ? undefined : group === '*' ? '' : group;
+  const r = matcher.autoMatch(t.fields.map(f => f.name), source.tables, table || null, g);
   const cfg = mappingFor(t);
-  cfg.table = r.table; cfg.map = r.map;
+  Object.assign(cfg, { table: r.table, group: r.group, groupChoice: group, map: r.map });
   setMap(name, cfg);
-  log('info', `${name}: auto-matched ${r.hits}/${r.total} fields to "${r.table}"`);
+  const gtxt = r.group ? ` (${r.group.toUpperCase()}_ columns)` : '';
+  log(r.hits ? 'ok' : 'warn', `${name}: auto-matched ${r.hits}/${r.total} fields to "${r.table}"${gtxt}`);
+  if (cfg.live) pushLive();
   return r;
 });
 ipcMain.handle('title:setField', (e, { name, field, map }) => {
