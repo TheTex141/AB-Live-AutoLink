@@ -1,7 +1,7 @@
 {
   "name": "ablive-autolink",
   "productName": "AB LIVE AutoLink",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Automatically links vMix GT title fields to a Google Sheet, Excel/CSV file or JSON feed",
   "author": "AB LIVE",
   "main": "main.js",

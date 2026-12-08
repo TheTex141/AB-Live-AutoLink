@@ -20,7 +20,7 @@ AutoLink reads every title input in vMix, works out which column and row each fi
 - **Row offset** pages a board. With an offset of 10, field `PLAYER 1` shows row 11.
 - Any field can be overridden by hand: **Cell** (column + row), **Lookup** (by key in the first column), **Text** (fixed) or **Skip**. Hand-set links are kept.
 - Rows past the end of the data clear the field, so a 10-line board with 7 entries shows 7.
-- Image fields (`.Source`) are sent with `SetImage`, so the cell should hold a file path or URL.
+- Image fields — image layers (`.Source`) and shapes filled with a picture (`.Fill.Bitmap`) — are sent with `SetImage`, so the cell should hold a file path or URL.
 
 ## Data sources
 

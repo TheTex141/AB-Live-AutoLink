@@ -43,7 +43,7 @@ function parsePreset(xml) {
     const title = decodeXml(a.Title || a.OriginalTitle || path.basename(fileRef.replace(/\\/g, '/')));
     titles.push({
       key: a.Key, number, type: a.Type, title, file: fileRef,
-      fields: fields.map(x => ({ name: x.name, kind: /\.Source$/i.test(x.name) ? 'image' : 'text', value: values[x.name] ?? '', linked: x.linked }))
+      fields: fields.map(x => ({ name: x.name, kind: /\.(Source|Fill\.Bitmap|Bitmap)$/i.test(x.name) ? 'image' : 'text', value: values[x.name] ?? '', linked: x.linked }))
     });
   }
   const globalSources = ((xml.match(/<DataSources>([\s\S]*?)<\/DataSources>/) || [])[1] || '').trim();

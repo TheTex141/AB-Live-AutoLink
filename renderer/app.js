@@ -110,7 +110,7 @@ function render() {
 
 const STATUS = { change: ['chg', 'Send'], same: ['same', 'Same'], skip: ['nc', 'Skip'], nodata: ['unres', 'No data'] };
 function rowHtml(r, cfg) {
-  const m = r.map, base = r.field.replace(/\.(Text|Source)$/i, ''), ext = r.field.slice(base.length);
+  const m = r.map, base = r.field.replace(/\.(Text|Source|Fill\.Bitmap|Bitmap)$/i, ''), ext = r.field.slice(base.length);
   const t = tableOf(m.table || cfg.table);
   const cols = (sel) => (t ? t.headers : []).map(h => `<option ${h === sel ? 'selected' : ''}>${esc(h)}</option>`).join('');
   const mode = m.src;
@@ -319,7 +319,7 @@ $('view').addEventListener('change', async e => {
     const table = m.table || S.detail.cfg.table, t = tableOf(table);
     const firstCol = t ? (t.headers.find(h => h === m.col) || t.headers[0]) : '';
     if (el.value === 'cell') m = { src: 'cell', table, col: firstCol, row: +m.row || 1 };
-    else if (el.value === 'key') m = { src: 'key', table, keyCol: t ? t.headers[0] : '', key: field.replace(/\.(Text|Source)$/i, ''), col: t ? (t.headers[1] || t.headers[0]) : '' };
+    else if (el.value === 'key') m = { src: 'key', table, keyCol: t ? t.headers[0] : '', key: field.replace(/\.(Text|Source|Fill\.Bitmap|Bitmap)$/i, ''), col: t ? (t.headers[1] || t.headers[0]) : '' };
     else if (el.value === 'fixed') m = { src: 'fixed', value: row.value ?? row.current ?? '' };
     else m = { src: 'none' };
   } else if (k === 'row') m.row = Math.max(1, parseInt(el.value, 10) || 1);

@@ -5,7 +5,7 @@ const http = require('http');
 const path = require('path');
 const { format } = require('../src/numfmt');
 const { readProject } = require('../src/project');
-const { autoMatch, resolveAll, splitNumbered, columnFor } = require('../src/matcher');
+const { autoMatch, resolveAll, splitNumbered, columnFor, fieldBase } = require('../src/matcher');
 const { workbookToTables, jsonToTables, parseJsonText, gsheetId } = require('../src/sources');
 const { Vmix, parseState, parseAddress } = require('../src/vmix');
 
@@ -41,6 +41,13 @@ async function t(name, fn) {
   });
 
   console.log('matching');
+  await t('picture-filled shapes (.Fill.Bitmap) match like image layers', () => {
+    assert.strictEqual(fieldBase('Score L.Fill.Bitmap'), 'Score L');
+    const r = autoMatch(['Score L.Fill.Bitmap', 'Logo 2.Fill.Bitmap'], [{ name: 'data', headers: ['Score L', 'Logo'], rows: [['a.png', 'x.png'], ['', 'y.png']] }]);
+    assert.strictEqual(r.map['Score L.Fill.Bitmap'].col, 'Score L');
+    assert.strictEqual(r.map['Logo 2.Fill.Bitmap'].row, 2);
+  });
+
   await t('name/number splitting', () => {
     assert.deepStrictEqual(splitNumbered('PLAYER 10'), { name: 'PLAYER', n: 10 });
     assert.deepStrictEqual(splitNumbered('Player_3'), { name: 'Player', n: 3 });
@@ -176,6 +183,10 @@ async function t(name, fn) {
       await vm.setFields(st.titles[0].key, { 'PLAYER 1.Text': 'Zoë & Co', 'Logo.Source': 'C:\\logos\\a.png' });
       assert.deepStrictEqual(calls[0], { Function: 'SetText', Input: '64d4ec83-0c71-431d-86e6-9060c1ba8853', SelectedName: 'PLAYER 1.Text', Value: 'Zoë & Co' });
       assert.strictEqual(calls[1].Function, 'SetImage');
+      // shapes filled with a picture are images too
+      await vm.setField(st.titles[0].key, 'Score L.Fill.Bitmap', 'C:\\cards\\Boba0.png');
+      assert.strictEqual(calls[2].Function, 'SetImage');
+      assert.strictEqual(calls[2].SelectedName, 'Score L.Fill.Bitmap');
     } finally { srv.close(); }
   });
 

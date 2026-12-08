@@ -4,7 +4,8 @@
 const http = require('http');
 const { decodeXml } = require('./util');
 
-const IMAGE_SUFFIX = /\.Source$/i;
+// Image layers (.Source) and shapes filled with a picture (.Fill.Bitmap) both take a file path or URL via SetImage
+const IMAGE_SUFFIX = /\.(Source|Fill\.Bitmap|Bitmap)$/i;
 
 function attrs(tag) {
   const out = {};
@@ -74,7 +75,7 @@ class Vmix {
       .map(([k, v]) => '&' + k + '=' + encodeURIComponent(v == null ? '' : String(v))).join('');
     return request(this.host, this.port, q);
   }
-  // One field. Image fields (.Source) take a file path or URL.
+  // One field. Image fields (.Source, .Fill.Bitmap) take a file path or URL.
   setField(inputKey, field, value) {
     const fn = IMAGE_SUFFIX.test(field) ? 'SetImage' : 'SetText';
     return this.fn(fn, { Input: inputKey, SelectedName: field, Value: value });

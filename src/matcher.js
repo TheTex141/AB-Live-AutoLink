@@ -30,7 +30,7 @@ const aliasOf = {};
 ALIASES.forEach((g, i) => g.forEach(w => { aliasOf[w] = i; }));
 
 function fieldBase(field) {
-  return String(field).replace(/\.(Text|Source|Fill\.Color|Color|Visible)$/i, '').trim();
+  return String(field).replace(/\.(Text|Source|Fill\.Bitmap|Bitmap|Fill\.Color|Color|Visible)$/i, '').trim();
 }
 
 // "PLAYER 3" → { name:'PLAYER', n:3 }
