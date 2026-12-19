@@ -1,5 +1,7 @@
 # AB LIVE AutoLink
 
+> 🌐 **ablive.tech/software/autolink** · [Product page](https://ablive.tech/software/autolink/) · part of [AB LIVE Software](https://ablive.tech/software/) by [Alex Bloch](https://ablive.tech/)
+
 Automatically links **vMix GT title fields** to a **Google Sheet, Excel / CSV file or JSON feed**, with no clicking through vMix's Data Sources manager field by field.
 
 AutoLink reads every title input in vMix, works out which column and row each field belongs to from its name, and sends the values through the vMix Web API. Turn on **Live** and every change in the sheet goes to air by itself.
