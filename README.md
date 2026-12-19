@@ -49,7 +49,7 @@ AutoLink only talks to vMix over the network, so it runs on **Windows or Mac**. 
 
 ## Download
 
-Every push to `main` builds the Mac (universal `.dmg`) and Windows (installer + portable `.exe`) apps. A new `version` in `package.json` publishes them on the [Releases](../../releases) page. The app checks for updates and installs them itself. See [SIGNING.md](SIGNING.md) for code signing.
+Every push to `main` builds the Mac (universal `.dmg`) and Windows (installer + portable `.exe`) apps. A new `version` in `package.json` publishes them on the [Releases](../../releases) page. The app updates itself: it checks when it starts and every 4 hours, downloads in the background, and installs when you close it or press **Restart now** (Mac, Windows installer and portable). It never restarts on its own. See [SIGNING.md](SIGNING.md) for code signing.
 
 ## Development
 

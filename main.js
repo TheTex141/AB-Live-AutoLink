@@ -1,5 +1,5 @@
 'use strict';
-const { app, BrowserWindow, ipcMain, dialog, shell, net } = require('electron');
+const { app, BrowserWindow, ipcMain, dialog, shell, net, powerMonitor } = require('electron');
 const path = require('path');
 const fs = require('fs');
 const os = require('os');
@@ -9,6 +9,7 @@ const { readProject } = require('./src/project');
 const { Vmix } = require('./src/vmix');
 const matcher = require('./src/matcher');
 const updater = require('./src/updater');
+const autoUpdate = require('./src/autoupdate');
 
 let win;
 let vmix = null, vmixState = null, vmixTimer = null, vmixOk = false;
@@ -345,22 +346,10 @@ ipcMain.handle('open:url', (e, url) => {
   if (/^https:\/\/(github\.com|docs\.google\.com)\//.test(String(url))) shell.openExternal(url);
 });
 
-let lastCheck = null, updating = false;
-ipcMain.handle('upd:check', async () => {
-  lastCheck = await updater.checkLatest((u, o) => net.fetch(u, o), app.getVersion());
-  return lastCheck;
+const updates = autoUpdate({
+  updater, app, net, powerMonitor, send: st => send('upd:state', st),
+  enabled: () => loadSettings().autoUpdateCheck, beforeQuit: () => { clearInterval(vmixTimer); clearInterval(srcTimer); }
 });
-ipcMain.handle('upd:install', async () => {
-  if (updating) throw new Error('Update already in progress');
-  const info = lastCheck || await updater.checkLatest((u, o) => net.fetch(u, o), app.getVersion());
-  if (!info.newer) throw new Error('Already on the latest version');
-  if (!info.asset) { shell.openExternal(info.url); throw new Error('No download for this platform in the release — opened the release page instead'); }
-  updating = true;
-  try {
-    const dest = path.join(os.tmpdir(), info.asset.name.replace(/[^\w.\-]+/g, '_'));
-    await updater.download((u, o) => net.fetch(u, o), info.asset.url, dest, p => send('upd:progress', p));
-    const r = updater.install(dest, app, info.flavour);
-    if (r.mode === 'restart') setTimeout(() => app.quit(), 400); else shell.openPath(dest);
-    return r;
-  } finally { updating = false; }
-});
+ipcMain.handle('upd:check', () => updates.check());
+ipcMain.handle('upd:state', () => updates.state());
+ipcMain.handle('upd:install', () => updates.install());
